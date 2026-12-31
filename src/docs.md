@@ -30,6 +30,21 @@ methods for direct construction. The field and method documentation defines
 accepted values, defaults, and environment interaction. The configured key
 field must be a primary key or have a unique constraint.
 
+To construct an operator from a URI, register the `sqlite` scheme first:
+
+```rust,no_run
+use opendal_core::{Operator, OperatorRegistry, Result};
+use opendal_service_sqlite::register_sqlite_service;
+
+fn build_from_uri() -> Result<Operator> {
+    register_sqlite_service(OperatorRegistry::get());
+    Operator::from_uri("sqlite://data.db/your_table")
+}
+```
+
+Registration is only required for `Operator::from_uri` and `Operator::via_iter`.
+`Operator::new` with the builder does not require registration.
+
 ## Example
 
 ### Via Builder
@@ -41,14 +56,14 @@ use opendal_service_sqlite::Sqlite;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let mut builder = Sqlite::default()
+    let builder = Sqlite::default()
         .root("/")
-        .connection_string("file//abc.db")
+        .connection_string("sqlite://data.db")
         .table("your_table")
-        // key field type in the table should be compatible with Rust's &str like text
+        // key field type in the table should be compatible with Rust's &str like TEXT
         // and must have a PRIMARY KEY or UNIQUE constraint so writes can update it
         .key_field("key")
-        // value field type in the table should be compatible with Rust's Vec<u8> like bytea
+        // value field type in the table should be compatible with Rust's Vec<u8> like BLOB
         .value_field("value");
 
     let op = Operator::new(builder)?;

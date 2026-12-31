@@ -24,6 +24,9 @@ repository = "https://github.com/opendal-contrib/opendal-service-sqlite"
 rust-version = "1.95"
 version = "0.60.0"
 exclude = ["/.github/"]
+keywords = ["opendal", "sqlite", "storage"]
+categories = ["database", "filesystem"]
+documentation = "https://docs.rs/opendal-service-sqlite"
 
 [package.metadata.docs.rs]
 all-features = true

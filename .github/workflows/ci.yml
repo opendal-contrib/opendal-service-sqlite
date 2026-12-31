@@ -67,3 +67,25 @@ jobs:
         env:
           RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --no-deps
+
+      - name: Verify package contents
+        if: matrix.toolchain == 'stable'
+        run: |
+          set -euo pipefail
+          dangling="$(find . \( -path ./.git -o -path ./target \) -prune -o -xtype l -print)"
+          if [ -n "$dangling" ]; then
+            echo "dangling symlinks found:" >&2
+            echo "$dangling" >&2
+            exit 1
+          fi
+          cargo package --locked
+          for archive in target/package/*.crate; do
+            root="$(basename "$archive" .crate)"
+            listing="$(tar -tvzf "$archive")"
+            for file in LICENSE NOTICE; do
+              if ! grep -Eq "^-.* $root/$file$" <<<"$listing"; then
+                echo "missing regular $file in $archive" >&2
+                exit 1
+              fi
+            done
+          done

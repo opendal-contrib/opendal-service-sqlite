@@ -1,15 +1,29 @@
-# Apache OpenDAL™ SQLite Service
+# opendal-service-sqlite
 
 [![CI](https://github.com/opendal-contrib/opendal-service-sqlite/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/opendal-service-sqlite/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/opendal-service-sqlite.svg)](https://crates.io/crates/opendal-service-sqlite)
+[![docs.rs](https://docs.rs/opendal-service-sqlite/badge.svg)](https://docs.rs/opendal-service-sqlite)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/opendal-service-sqlite/blob/main/LICENSE)
 
-> **Note:** This project is maintained by the Apache OpenDAL™ PMC as a community-supported out-of-tree component under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
-
-`opendal-service-sqlite` provides a key-value storage backend backed by SQLite for
+`opendal-service-sqlite` provides a SQLite-backed key-value storage service for
 applications built with Apache OpenDAL™.
 
+> **Note:** `opendal-service-sqlite` is independently developed and released,
+> and is community-maintained by the `opendal-contrib` community outside the
+> Apache Software Foundation (ASF). It is derived from Apache OpenDAL.
+>
+> The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project.
+>
+> Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software
+> Foundation.
 
-## Use with `opendal-core`
+## Compatibility
+
+| `opendal-service-sqlite` | `opendal-core` |
+| :--- | :--- |
+| 0.60.0 | 0.60.0 |
+
+## Installation
 
 Add the split crates directly:
 
@@ -17,33 +31,47 @@ Add the split crates directly:
 cargo add opendal-core opendal-service-sqlite
 ```
 
-Pass a configured service builder to `Operator::new`:
+## Usage
+
+Pass a configured `Sqlite` builder to `Operator::new`:
 
 ```rust
-use opendal_core::{Operator, OperatorRegistry, Result};
-use opendal_service_sqlite::{register_sqlite_service, Sqlite};
+use opendal_core::{Operator, Result};
+use opendal_service_sqlite::Sqlite;
 
-fn build_operator(builder: Sqlite) -> Result<Operator> {
+fn build_operator() -> Result<Operator> {
+    let builder = Sqlite::default()
+        .connection_string("sqlite::memory:")
+        .table("data");
     Operator::new(builder)
-}
-
-fn register_for_uri() {
-    register_sqlite_service(OperatorRegistry::get());
 }
 ```
 
-`register_for_uri` is only needed for scheme-driven construction through
-`Operator::from_uri` or `Operator::via_iter`.
+### URI construction
 
-Services that send HTTP requests also require an HTTP transport in
-`OperationContext`. See the
-[`opendal-core` composition example](https://crates.io/crates/opendal-core).
+Call `register_sqlite_service(OperatorRegistry::get())` to register the `sqlite`
+scheme before using `Operator::from_uri` or `Operator::via_iter`. Direct
+construction with `Operator::new` does not require registration.
+
+```rust
+use opendal_core::{Operator, OperatorRegistry, Result};
+use opendal_service_sqlite::register_sqlite_service;
+
+fn build_from_uri() -> Result<Operator> {
+    register_sqlite_service(OperatorRegistry::get());
+    Operator::from_uri("sqlite://data.db/kv")
+}
+```
+
+The URI `sqlite://data.db/kv` connects to `sqlite://data.db` and uses the `kv`
+table. Use `sqlite://data.db/kv/cache` to set the root to `cache`, or pass
+`connection_string`, `table`, and `root` as options.
 
 ## Documentation
 
-- [Service configuration and examples](https://opendal.apache.org/services/sqlite)
+- [crates.io package](https://crates.io/crates/opendal-service-sqlite)
 - [Rust API documentation](https://docs.rs/opendal-service-sqlite)
-- [Apache OpenDAL documentation](https://opendal.apache.org/docs/)
+- [Service configuration and examples](https://docs.rs/opendal-service-sqlite/latest/opendal_service_sqlite/struct.Sqlite.html)
 
 ## Testing
 
