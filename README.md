@@ -45,6 +45,35 @@ Services that send HTTP requests also require an HTTP transport in
 - [Rust API documentation](https://docs.rs/opendal-service-sqlite)
 - [Apache OpenDAL documentation](https://opendal.apache.org/docs/)
 
+## Testing
+
+Unit tests run with `cargo test`.
+
+The SQLite behavior test uses a disposable database initialized from
+`tests/sqlite/data.sql`. Run it locally with the fixture setup script:
+
+```shell
+bash scripts/test-sqlite.sh
+```
+
+The script requires `sqlite3`, creates a unique temporary directory, applies the
+fixture schema, sets the four `OPENDAL_SQLITE_*` variables shown in
+`.env.example`, runs the environment-configured operator test, and removes the
+temporary directory on exit.
+
+To run the behavior test manually against your own fresh database:
+
+```shell
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+sqlite3 "$tmp_dir/test.db" < tests/sqlite/data.sql
+export OPENDAL_SQLITE_CONNECTION_STRING="file://$tmp_dir/test.db"
+export OPENDAL_SQLITE_TABLE=data
+export OPENDAL_SQLITE_KEY_FIELD=key
+export OPENDAL_SQLITE_VALUE_FIELD=data
+cargo test --test sqlite_env -- --ignored
+```
+
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](https://github.com/opendal-contrib/opendal-service-sqlite/blob/main/LICENSE) and [NOTICE](https://github.com/opendal-contrib/opendal-service-sqlite/blob/main/NOTICE).
