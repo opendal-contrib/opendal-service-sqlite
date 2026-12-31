@@ -63,15 +63,18 @@ temporary directory on exit.
 
 To run the behavior test manually against your own fresh database:
 
-```shell
-tmp_dir="$(mktemp -d)"
-trap 'rm -rf "$tmp_dir"' EXIT
-sqlite3 "$tmp_dir/test.db" < tests/sqlite/data.sql
-export OPENDAL_SQLITE_CONNECTION_STRING="file://$tmp_dir/test.db"
-export OPENDAL_SQLITE_TABLE=data
-export OPENDAL_SQLITE_KEY_FIELD=key
-export OPENDAL_SQLITE_VALUE_FIELD=data
-cargo test --test sqlite_env -- --ignored
+```bash
+(
+  set -euo pipefail
+  tmp_dir="$(mktemp -d)"
+  trap 'rm -rf -- "$tmp_dir"' EXIT
+  sqlite3 "$tmp_dir/test.db" < tests/sqlite/data.sql
+  export OPENDAL_SQLITE_CONNECTION_STRING="file://$tmp_dir/test.db"
+  export OPENDAL_SQLITE_TABLE=data
+  export OPENDAL_SQLITE_KEY_FIELD=key
+  export OPENDAL_SQLITE_VALUE_FIELD=data
+  cargo test --test sqlite_env -- --ignored
+)
 ```
 
 ## License
